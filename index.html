@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sanca · Belajar Python</title>
+  <meta name="description" content="Belajar Python sedikit demi sedikit: pelajaran singkat, kuis interaktif, dan kode yang bisa dijalankan langsung di browser.">
+  <meta name="theme-color" content="#f5f6fa">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    // Set the theme before first paint to avoid a flash.
+    try {
+      var t = (JSON.parse(localStorage.getItem("sanca:v1") || "{}").settings || {}).theme || "auto";
+      var dark = t === "dark" || (t === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Langsung ke konten</a>
+  <div id="app" class="app">
+    <div class="boot"><span class="brand-mark">&gt;_</span></div>
+  </div>
+  <noscript>Sanca butuh JavaScript untuk berjalan.</noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

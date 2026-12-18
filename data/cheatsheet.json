@@ -1,0 +1,101 @@
+{
+  "sections": [
+    {
+      "title": "Output & Komentar",
+      "items": [
+        { "code": "print(\"Halo, dunia!\")", "note": "Menampilkan teks ke layar." },
+        { "code": "print(\"Nilai:\", 90)", "note": "Beberapa nilai dipisah koma, dicetak dengan spasi di antaranya." },
+        { "code": "print(\"a\", \"b\", sep=\"-\")", "note": "sep mengganti pemisah. Output: a-b" },
+        { "code": "print(\"Halo\", end=\"\")", "note": "end mengganti akhir baris (default baris baru)." },
+        { "code": "# ini komentar", "note": "Diabaikan oleh Python. Untuk catatan." }
+      ]
+    },
+    {
+      "title": "Variabel & Tipe Data",
+      "items": [
+        { "code": "nama = \"Sari\"\numur = 17", "note": "Membuat variabel dengan =." },
+        { "code": "x, y = 1, 2", "note": "Mengisi beberapa variabel sekaligus." },
+        { "code": "type(3.14)  # <class 'float'>", "note": "Mengecek tipe data sebuah nilai." },
+        { "code": "int(\"5\")    # 5\nfloat(\"2.5\")  # 2.5\nstr(10)     # \"10\"", "note": "Mengubah tipe data (konversi)." },
+        { "code": "True, False", "note": "Nilai bool. Huruf pertama kapital." },
+        { "code": "None", "note": "Menandakan 'tidak ada nilai'." }
+      ]
+    },
+    {
+      "title": "Operator",
+      "items": [
+        { "code": "+  -  *  /", "note": "Tambah, kurang, kali, bagi (hasil / selalu float)." },
+        { "code": "7 // 2  # 3\n7 % 2   # 1\n2 ** 3  # 8", "note": "Bagi bulat, sisa bagi, pangkat." },
+        { "code": "x += 1   # x = x + 1", "note": "Operator singkat: +=, -=, *=, /=." },
+        { "code": "==  !=  <  >  <=  >=", "note": "Perbandingan, menghasilkan True/False." },
+        { "code": "and  or  not", "note": "Operator logika." }
+      ]
+    },
+    {
+      "title": "String",
+      "items": [
+        { "code": "\"Py\" + \"thon\"   # \"Python\"\n\"ha\" * 3         # \"hahaha\"", "note": "Menggabung dan mengulang string." },
+        { "code": "nama = \"Budi\"\nprint(f\"Halo, {nama}!\")", "note": "f-string: menyisipkan variabel ke dalam teks." },
+        { "code": "len(\"halo\")  # 4", "note": "Panjang string." },
+        { "code": "s = \"Python\"\ns[0]    # \"P\"\ns[-1]   # \"n\"\ns[0:2]  # \"Py\"", "note": "Indeks dimulai dari 0; slicing [awal:akhir]." },
+        { "code": "\"halo\".upper()   # \"HALO\"\n\"  hai \".strip() # \"hai\"\n\"a,b\".split(\",\") # [\"a\", \"b\"]", "note": "Method string yang sering dipakai." }
+      ]
+    },
+    {
+      "title": "Input",
+      "items": [
+        { "code": "nama = input(\"Nama: \")", "note": "Membaca teks dari pengguna (selalu string)." },
+        { "code": "umur = int(input(\"Umur: \"))", "note": "Ubah ke int jika butuh angka." }
+      ]
+    },
+    {
+      "title": "Kondisi",
+      "items": [
+        { "code": "if nilai >= 75:\n    print(\"Lulus\")\nelif nilai >= 60:\n    print(\"Remedial\")\nelse:\n    print(\"Tidak lulus\")", "note": "Blok ditandai titik dua dan indentasi 4 spasi." }
+      ]
+    },
+    {
+      "title": "Perulangan",
+      "items": [
+        { "code": "for i in range(3):\n    print(i)  # 0 1 2", "note": "range(n) menghasilkan 0 sampai n-1." },
+        { "code": "for buah in [\"apel\", \"jeruk\"]:\n    print(buah)", "note": "Mengulang setiap item dalam list." },
+        { "code": "n = 3\nwhile n > 0:\n    print(n)\n    n -= 1", "note": "Mengulang selama kondisi True." },
+        { "code": "break     # keluar dari loop\ncontinue  # lanjut ke putaran berikutnya", "note": "Mengendalikan perulangan." }
+      ]
+    },
+    {
+      "title": "List",
+      "items": [
+        { "code": "angka = [3, 1, 2]", "note": "Membuat list." },
+        { "code": "angka.append(4)\nangka.remove(1)", "note": "Menambah dan menghapus item." },
+        { "code": "angka.sort()\nlen(angka)\nsum(angka)", "note": "Mengurutkan, panjang, dan jumlah." },
+        { "code": "kuadrat = [x ** 2 for x in range(4)]", "note": "List comprehension: [0, 1, 4, 9]." }
+      ]
+    },
+    {
+      "title": "Dictionary",
+      "items": [
+        { "code": "siswa = {\"nama\": \"Ani\", \"umur\": 16}", "note": "Pasangan kunci: nilai." },
+        { "code": "siswa[\"nama\"]          # \"Ani\"\nsiswa[\"kelas\"] = \"XI\"", "note": "Membaca dan menambah item." },
+        { "code": "for k, v in siswa.items():\n    print(k, v)", "note": "Mengulang semua pasangan." }
+      ]
+    },
+    {
+      "title": "Fungsi",
+      "items": [
+        { "code": "def sapa(nama):\n    return f\"Halo, {nama}!\"\n\nprint(sapa(\"Rina\"))", "note": "def membuat fungsi; return mengembalikan nilai." },
+        { "code": "def pangkat(x, n=2):\n    return x ** n", "note": "Parameter dengan nilai default." }
+      ]
+    },
+    {
+      "title": "Error yang sering muncul",
+      "items": [
+        { "code": "NameError", "note": "Nama/variabel belum dibuat atau salah ketik (cek huruf besar-kecil)." },
+        { "code": "SyntaxError", "note": "Penulisan tidak sesuai aturan: kutip, kurung, atau titik dua hilang." },
+        { "code": "IndentationError", "note": "Spasi di awal baris tidak konsisten." },
+        { "code": "TypeError", "note": "Operasi pada tipe yang tidak cocok, misal \"a\" + 1." },
+        { "code": "ZeroDivisionError", "note": "Membagi dengan nol." }
+      ]
+    }
+  ]
+}
