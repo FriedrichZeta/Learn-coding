@@ -3,7 +3,7 @@ import { h } from "./util.js";
 import { icon } from "./icons.js";
 import { state, regenHearts, subscribe } from "./store.js";
 import { loadContent, getLesson, isUnlocked } from "./content.js";
-import { statChips, showHeartsSheet } from "./ui.js";
+import { statChips, showHeartsPanel, closePopover } from "./ui.js";
 import { applyTheme } from "./theme.js";
 import { renderPath } from "./views/path.js";
 import { runSession } from "./views/session.js";
@@ -15,37 +15,42 @@ const app = document.getElementById("app");
 let cleanup = null;
 
 const TABS = [
-  { href: "#/", label: "Belajar", icon: "house", match: (r) => r === "path" },
-  { href: "#/practice", label: "Latihan", icon: "dumbbell", match: (r) => r === "practice" },
-  { href: "#/cheatsheet", label: "Contekan", icon: "scroll-text", match: (r) => r === "cheatsheet" },
-  { href: "#/profile", label: "Profil", icon: "user", match: (r) => r === "profile" },
+  { href: "#/", label: "Belajar", icon: "house", route: "path" },
+  { href: "#/practice", label: "Latihan", icon: "dumbbell", route: "practice" },
+  { href: "#/cheatsheet", label: "Contekan", icon: "scroll-text", route: "cheatsheet" },
+  { href: "#/profile", label: "Profil", icon: "user", route: "profile" },
 ];
 
-/** Shell with top bar (stats) and tab bar; returns the content container. */
+const brand = () =>
+  h("a", { class: "brand", href: "#/", "aria-label": "Sanca, ke halaman Belajar" },
+    h("span", { class: "brand-mark", "aria-hidden": "true" }, ">_"),
+    h("span", { class: "brand-name" }, "sanca"));
+
+/** Shell: nav (bottom tabs on phones, sidebar on wide), top bar with stats, main content. */
 function shell(route) {
-  const main = h("main", { class: "content", id: "main", tabindex: "-1" });
-  const topbar = h("header", { class: "topbar" },
-    h("a", { class: "brand", href: "#/", "aria-label": "Sanca, ke beranda" },
-      h("span", { class: "brand-mark", "aria-hidden": "true" }, ">_"),
-      h("span", { class: "brand-name" }, "sanca")),
-    statChips());
-  const tabbar = h("nav", { class: "tabbar", "aria-label": "Navigasi utama" },
-    TABS.map((t) => h("a", { href: t.href, class: `tab ${t.match(route) ? "is-active" : ""}`, "aria-current": t.match(route) ? "page" : null },
-      h("span", { html: icon(t.icon) }), h("span", { class: "tab-label" }, t.label))));
+  const main = h("main", { class: "main", id: "main", tabindex: "-1" });
+  const nav = h("nav", { class: "nav", "aria-label": "Navigasi utama" },
+    h("div", { class: "nav-brand" }, brand()),
+    h("ul", { class: "nav-list" },
+      TABS.map((t) => h("li", {},
+        h("a", { href: t.href, class: `nav-link ${t.route === route ? "is-active" : ""}`, "aria-current": t.route === route ? "page" : null },
+          h("span", { class: "nav-icon", html: icon(t.icon) }), h("span", { class: "nav-label" }, t.label))))));
+  const topbar = h("header", { class: "topbar" }, h("div", { class: "topbar-brand" }, brand()), statChips());
   app.className = "app has-shell";
-  app.replaceChildren(topbar, main, tabbar);
+  app.replaceChildren(nav, h("div", { class: "frame-col" }, topbar, main));
   return main;
 }
 
 function refreshChips() {
   const chips = app.querySelector(".topbar .chips");
-  if (chips) chips.replaceWith(statChips());
+  if (chips && !document.querySelector(".popover")) chips.replaceWith(statChips());
 }
 
 function route() {
   cleanup?.();
   cleanup = null;
-  document.querySelectorAll(".overlay, .confetti").forEach((o) => o.remove());
+  closePopover();
+  document.querySelectorAll(".overlay").forEach((o) => o.remove());
   regenHearts();
   const hash = location.hash || "#/";
   window.scrollTo(0, 0);
@@ -56,7 +61,7 @@ function route() {
     if (!lesson || !isUnlocked(lesson.id)) return (location.hash = "#/");
     if (state.hearts <= 0) {
       location.hash = "#/";
-      setTimeout(showHeartsSheet, 50);
+      setTimeout(showHeartsPanel, 50);
       return;
     }
     app.className = "app is-session";
@@ -74,9 +79,9 @@ function route() {
     document.title = "Latihan · Sanca";
     return renderPractice(shell("practice"));
   }
-  if (hash === "#/profile") {
+  if ((m = hash.match(/^#\/profile(?:\/(stats|badges|settings))?$/))) {
     document.title = "Profil · Sanca";
-    return renderProfile(shell("profile"));
+    return renderProfile(shell("profile"), m[1] || "stats");
   }
   if (hash === "#/cheatsheet") {
     document.title = "Contekan · Sanca";
@@ -94,8 +99,8 @@ async function boot() {
     console.error(err);
     app.replaceChildren(h("div", { class: "boot-error" },
       h("h1", {}, "Materi belum bisa dimuat"),
-      h("p", {}, "Pastikan situs dibuka lewat server (misalnya GitHub Pages atau `python3 -m http.server`), bukan langsung dari file."),
-      h("button", { class: "btn btn-primary", onclick: () => location.reload() }, "Muat ulang")));
+      h("p", {}, "Halaman perlu dibuka lewat server (GitHub Pages atau python3 -m http.server), bukan langsung dari file. Muat ulang untuk mencoba lagi."),
+      h("button", { class: "btn btn-primary", type: "button", onclick: () => location.reload() }, "Muat ulang halaman")));
     return;
   }
   subscribe(refreshChips);

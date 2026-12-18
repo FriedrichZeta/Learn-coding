@@ -85,9 +85,11 @@ The cheat sheet is in `data/cheatsheet.json` (`sections` → `items` with `code`
 ```
 index.html            app shell
 css/style.css         all styles (design tokens at the top, light and dark)
+fonts/                self-hosted woff2 fonts (no requests to Google Fonts)
 data/lessons.json     units, lessons and questions
 data/cheatsheet.json  cheat sheet content
-js/main.js            boot and routing (#/, #/lesson/<id>, #/practice, #/profile, #/cheatsheet)
+js/main.js            boot and routing (#/, #/lesson/<id>, #/practice, #/profile[/stats|badges|settings], #/cheatsheet)
+js/ui.js              dialogs, popovers, toasts, top bar stat chips
 js/store.js           saved state: XP, hearts, streak, levels, settings (tune values in CONFIG)
 js/content.js         loading lessons and unlock rules
 js/badges.js          badge list and rules
@@ -100,5 +102,17 @@ tools/validate.py     content checker
 Game numbers (hearts, refill time, XP per lesson, bonus, practice size, daily goal choices)
 are in `CONFIG` at the top of `js/store.js`. To self-host Pyodide, set
 `window.SANCA_CONFIG = { pyodideUrl: "path/to/pyodide/" }` in `index.html` before the app script.
+
+## Design
+
+- Type: Bricolage Grotesque for headings, Inter for interface text, JetBrains Mono for code
+  (all SIL Open Font License, see `fonts/LICENSE.md`). Weights stop at 600.
+- Colour: warm paper background, white panels with 1px borders, one accent colour (iris).
+  Green, red, orange and gold are kept for meaning only: correct, wrong, streak, hearts and XP.
+- Code is always shown on a dark surface, in both light and dark mode.
+- Layout: bottom tab bar on phones, sidebar from 768px. Every page is one fixed pattern:
+  home is a dashboard, a lesson is a step-by-step wizard, Latihan is a feed of missed
+  questions, Profil is a record with tabs, Contekan is a document with a section nav.
+- Motion: 100–300 ms, only opacity and transform, off when the system asks for reduced motion.
 
 Icons are from [Lucide](https://lucide.dev) (ISC license).

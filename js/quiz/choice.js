@@ -72,7 +72,6 @@ export function createTF(q, ctx) {
   const list = optionList(opts, ctx, (o) => (picked = o.value));
   list.classList.add("options-tf");
   const el = h("div", { class: "q q-tf" },
-    h("p", { class: "q-kicker" }, "Benar atau salah?"),
     h("h2", { class: "q-prompt", html: fmt(q.statement) }),
     q.code ? codeBlock(q.code) : null,
     list);

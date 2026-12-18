@@ -1,39 +1,43 @@
-// Shared UI pieces: bottom sheets, dialogs, toasts, confetti, stat chips.
-import { h, prefersReducedMotion } from "./util.js";
+// Shared UI pieces: dialogs, popovers, toasts, and the stat chips in the top bar.
+import { h, formatDuration } from "./util.js";
 import { icon } from "./icons.js";
 import { state, CONFIG, currentStreak, todayXP, nextHeartIn, practicedToday } from "./store.js";
-import { formatDuration } from "./util.js";
 
-/* ---------- Sheet / dialog ---------- */
+/* ---------- Dialog (modal) ---------- */
 
 /**
- * Open a modal sheet. Returns a close() function.
+ * Open a modal dialog. Bottom sheet on phones, centred on wider screens.
  * actions: [{ label, kind: "primary"|"ghost"|"danger", onClick(close) }]
+ * focusAction: index of the action that gets focus first (Cancel for destructive dialogs).
+ * Returns close().
  */
-export function openSheet({ title, body, actions = [], dismissible = true, className = "" }) {
+export function openDialog({ title, body, actions = [], dismissible = true, focusAction = 0, onClose }) {
   const previous = document.activeElement;
+  let closed = false;
   const close = () => {
-    overlay.classList.add("closing");
+    if (closed) return;
+    closed = true;
+    overlay.classList.add("is-leaving");
     document.removeEventListener("keydown", onKey);
-    setTimeout(() => overlay.remove(), prefersReducedMotion() ? 0 : 180);
-    previous?.focus?.();
+    setTimeout(() => overlay.remove(), 150);
+    onClose?.();
+    if (previous?.isConnected) previous.focus?.();
   };
   const onKey = (e) => {
-    if (e.key === "Escape" && dismissible) close();
+    if (e.key === "Escape" && dismissible) { e.preventDefault(); close(); }
     if (e.key === "Tab") trapFocus(e, panel);
   };
-  const panel = h("div", { class: `sheet ${className}`, role: "dialog", "aria-modal": "true", "aria-label": title || "Dialog" },
-    title ? h("h2", { class: "sheet-title" }, title) : null,
-    body ? (body instanceof Node ? body : h("div", { class: "sheet-body", html: body })) : null,
-    actions.length
-      ? h("div", { class: "sheet-actions" },
-          actions.map((a) => h("button", { class: `btn btn-${a.kind || "primary"} btn-block`, onclick: () => a.onClick ? a.onClick(close) : close() }, a.label)))
-      : null,
-  );
-  const overlay = h("div", { class: "overlay", onclick: (e) => { if (e.target === overlay && dismissible) close(); } }, panel);
+  const titleId = `dlg-${Math.random().toString(36).slice(2, 8)}`;
+  const buttons = actions.map((a) =>
+    h("button", { class: `btn btn-${a.kind || "primary"} btn-block`, type: "button", onclick: () => (a.onClick ? a.onClick(close) : close()) }, a.label));
+  const panel = h("div", { class: "dialog", role: "dialog", "aria-modal": "true", "aria-labelledby": titleId, tabindex: "-1" },
+    h("h2", { class: "dialog-title", id: titleId }, title),
+    body ? (body instanceof Node ? body : h("p", { class: "dialog-text" }, body)) : null,
+    buttons.length ? h("div", { class: "dialog-actions" }, buttons) : null);
+  const overlay = h("div", { class: "overlay", onpointerdown: (e) => { if (e.target === overlay && dismissible) close(); } }, panel);
   document.body.append(overlay);
   document.addEventListener("keydown", onKey);
-  requestAnimationFrame(() => (panel.querySelector(".btn-primary, .btn, input, button") || panel).focus());
+  requestAnimationFrame(() => (buttons[focusAction] || panel).focus());
   return close;
 }
 
@@ -46,18 +50,61 @@ function trapFocus(e, root) {
   else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
 }
 
-export function confirmDialog({ title, text, confirmLabel, cancelLabel = "Batal", danger = false }) {
+/** Confirm a destructive action. Cancel has focus by default; Escape cancels. */
+export function confirmDialog({ title, text, confirmLabel, cancelLabel = "Batal", danger = true }) {
   return new Promise((resolve) => {
-    openSheet({
+    let answered = false;
+    openDialog({
       title,
-      body: h("p", { class: "sheet-text" }, text),
-      dismissible: true,
+      body: text,
+      focusAction: 1,
+      onClose: () => { if (!answered) resolve(false); },
       actions: [
-        { label: confirmLabel, kind: danger ? "danger" : "primary", onClick: (close) => { close(); resolve(true); } },
-        { label: cancelLabel, kind: "ghost", onClick: (close) => { close(); resolve(false); } },
+        { label: confirmLabel, kind: danger ? "danger" : "primary", onClick: (close) => { answered = true; close(); resolve(true); } },
+        { label: cancelLabel, kind: "ghost", onClick: (close) => { answered = true; close(); resolve(false); } },
       ],
     });
   });
+}
+
+/* ---------- Popover (non-modal, anchored to a trigger) ---------- */
+
+let openPopover = null;
+
+export function closePopover() {
+  openPopover?.close();
+}
+
+/** Toggle a small non-modal panel under `anchor`. build(close) returns its content. */
+export function togglePopover(anchor, build, label) {
+  if (openPopover?.anchor === anchor) return closePopover();
+  closePopover();
+  const close = () => {
+    document.removeEventListener("pointerdown", onDown, true);
+    document.removeEventListener("keydown", onKey);
+    window.removeEventListener("resize", close);
+    anchor.setAttribute("aria-expanded", "false");
+    pop.remove();
+    cleanup?.();
+    if (openPopover?.pop === pop) openPopover = null;
+  };
+  const onDown = (e) => { if (!pop.contains(e.target) && !anchor.contains(e.target)) close(); };
+  const onKey = (e) => { if (e.key === "Escape") { close(); anchor.focus(); } };
+  const pop = h("div", { class: "popover", role: "dialog", "aria-label": label });
+  const content = build(close);
+  const cleanup = content.cleanup;
+  pop.append(content.el || content);
+  document.body.append(pop);
+  const r = anchor.getBoundingClientRect();
+  const width = Math.min(320, window.innerWidth - 32);
+  pop.style.width = `${width}px`;
+  pop.style.top = `${r.bottom + 8}px`;
+  pop.style.left = `${Math.max(16, Math.min(r.right - width, window.innerWidth - width - 16))}px`;
+  anchor.setAttribute("aria-expanded", "true");
+  document.addEventListener("pointerdown", onDown, true);
+  document.addEventListener("keydown", onKey);
+  window.addEventListener("resize", close);
+  openPopover = { anchor, pop, close };
 }
 
 /* ---------- Toast ---------- */
@@ -70,86 +117,80 @@ export function toast(message) {
     document.body.append(el);
   }
   el.textContent = message;
-  el.classList.add("show");
+  el.classList.add("is-visible");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+  toastTimer = setTimeout(() => el.classList.remove("is-visible"), 2400);
 }
 
-/* ---------- Confetti ---------- */
-
-export function confetti(count = 60) {
-  if (prefersReducedMotion()) return;
-  const layer = h("div", { class: "confetti", "aria-hidden": "true" });
-  const colors = ["var(--brand)", "var(--accent)", "var(--good)", "var(--streak)", "var(--violet)"];
-  for (let i = 0; i < count; i++) {
-    const p = h("i");
-    p.style.left = `${Math.random() * 100}%`;
-    p.style.background = colors[i % colors.length];
-    p.style.animationDelay = `${Math.random() * 0.4}s`;
-    p.style.animationDuration = `${1.6 + Math.random() * 1.2}s`;
-    p.style.setProperty("--drift", `${(Math.random() - 0.5) * 160}px`);
-    p.style.setProperty("--spin", `${Math.random() * 720 - 360}deg`);
-    layer.append(p);
-  }
-  document.body.append(layer);
-  setTimeout(() => layer.remove(), 3400);
-}
-
-/* ---------- Stat chips in the top bar ---------- */
+/* ---------- Top bar stat chips ---------- */
 
 export function statChips() {
   const streak = currentStreak();
   const goal = state.settings.dailyGoal;
-  const xpToday = todayXP();
-  const pct = Math.min(1, xpToday / goal);
-  const ring = `<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="ring-bg"/><circle cx="18" cy="18" r="15" class="ring-fg" style="stroke-dasharray:${(pct * 94.25).toFixed(2)} 94.25"/></svg>`;
+  const xp = todayXP();
+  const pct = Math.min(1, xp / goal);
+  const C = 2 * Math.PI * 8;
+  const ring = `<svg class="ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" class="ring-track"/><circle cx="10" cy="10" r="8" class="ring-fill" stroke-dasharray="${(pct * C).toFixed(2)} ${C.toFixed(2)}"/></svg>`;
 
-  return h("div", { class: "chips" },
-    h("a", { class: `chip chip-streak ${practicedToday() ? "is-lit" : ""}`, href: "#/profile", "aria-label": `Streak ${streak} hari` },
-      h("span", { html: icon("flame") }), h("b", {}, streak)),
-    h("button", { class: "chip chip-goal", type: "button", "aria-label": `Target harian ${xpToday} dari ${goal} XP`, onclick: showGoalSheet },
-      h("span", { class: "ring-wrap", html: ring }), h("b", {}, `${xpToday}/${goal}`)),
-    h("button", { class: "chip chip-hearts", type: "button", "aria-label": `${state.hearts} hati`, onclick: showHeartsSheet },
-      h("span", { html: icon("heart") }), h("b", {}, state.hearts)),
-  );
+  const streakBtn = h("button", {
+    class: `chip chip-streak ${practicedToday() ? "is-lit" : ""}`, type: "button", "aria-haspopup": "dialog", "aria-expanded": "false",
+    "aria-label": `Streak ${streak} hari`, "data-tip": "Lihat streak",
+    onclick: (e) => togglePopover(e.currentTarget, streakPanel, "Streak"),
+  }, h("span", { html: icon("flame") }), h("span", { class: "chip-num" }, streak));
+  const goalBtn = h("button", {
+    class: "chip chip-goal", type: "button", "aria-haspopup": "dialog", "aria-expanded": "false",
+    "aria-label": `Target harian: ${xp} dari ${goal} XP`, "data-tip": "Lihat target harian",
+    onclick: (e) => togglePopover(e.currentTarget, goalPanel, "Target harian"),
+  }, h("span", { class: "ring-wrap", html: ring }), h("span", { class: "chip-num" }, `${xp}/${goal}`));
+  const heartBtn = h("button", {
+    class: "chip chip-hearts", type: "button", "aria-haspopup": "dialog", "aria-expanded": "false",
+    "aria-label": `${state.hearts} dari ${CONFIG.HEART_MAX} hati`, "data-tip": "Lihat hati",
+    onclick: (e) => togglePopover(e.currentTarget, heartsPanel, "Hati"),
+  }, h("span", { html: icon("heart") }), h("span", { class: "chip-num" }, state.hearts));
+  return h("div", { class: "chips" }, streakBtn, goalBtn, heartBtn);
 }
 
-export function showHeartsSheet() {
+/** Open the hearts panel from anywhere (e.g. when a lesson can't start). */
+export function showHeartsPanel() {
+  const chip = document.querySelector(".chip-hearts");
+  if (chip) togglePopover(chip, heartsPanel, "Hati");
+}
+
+function heartsPanel(close) {
   const full = state.hearts >= CONFIG.HEART_MAX;
-  const hearts = h("div", { class: "hearts-row" },
-    Array.from({ length: CONFIG.HEART_MAX }, (_, i) =>
-      h("span", { class: `heart-big ${i < state.hearts ? "" : "empty"}`, html: icon("heart") })));
-  const timer = h("p", { class: "sheet-text" });
+  const row = h("div", { class: "hearts-row", "aria-hidden": "true" },
+    Array.from({ length: CONFIG.HEART_MAX }, (_, i) => h("span", { class: `heart ${i < state.hearts ? "is-full" : ""}`, html: icon("heart") })));
+  const text = h("p", { class: "pop-text" });
   const tick = () => {
-    timer.textContent = state.hearts >= CONFIG.HEART_MAX
-      ? "Hatimu penuh. Setiap jawaban salah di pelajaran mengurangi satu hati."
-      : `Hati berikutnya dalam ${formatDuration(nextHeartIn())}. Selesaikan sesi latihan untuk mendapat +${CONFIG.PRACTICE_HEARTS} hati sekarang.`;
+    text.textContent = state.hearts >= CONFIG.HEART_MAX
+      ? "Hati penuh. Jawaban salah di pelajaran mengurangi satu hati."
+      : `Hati berikutnya terisi dalam ${formatDuration(nextHeartIn())}. Selesaikan latihan untuk +${CONFIG.PRACTICE_HEARTS} hati sekarang.`;
   };
   tick();
   const iv = setInterval(tick, 1000);
-  const close = openSheet({
-    title: `Hati: ${state.hearts}/${CONFIG.HEART_MAX}`,
-    body: h("div", {}, hearts, timer),
-    actions: full
-      ? [{ label: "Tutup", kind: "ghost", onClick: (c) => { clearInterval(iv); c(); } }]
-      : [
-          { label: "Latihan sekarang", onClick: (c) => { clearInterval(iv); c(); location.hash = "#/practice"; } },
-          { label: "Nanti saja", kind: "ghost", onClick: (c) => { clearInterval(iv); c(); } },
-        ],
-  });
-  return close;
+  const el = h("div", { class: "pop-body" },
+    h("p", { class: "pop-title" }, `${state.hearts} dari ${CONFIG.HEART_MAX} hati`),
+    row, text,
+    full ? null : h("a", { class: "btn btn-primary btn-block", href: "#/practice", onclick: () => close() }, "Mulai latihan"));
+  return { el, cleanup: () => clearInterval(iv) };
 }
 
-function showGoalSheet() {
+function goalPanel(close) {
   const goal = state.settings.dailyGoal;
   const xp = todayXP();
-  openSheet({
-    title: "Target harian",
-    body: h("div", {},
-      h("div", { class: "goal-meter" }, h("div", { class: "goal-fill", style: { width: `${Math.min(100, (xp / goal) * 100)}%` } })),
-      h("p", { class: "sheet-text" }, xp >= goal
-        ? `Target tercapai: ${xp} XP hari ini. Mantap!`
-        : `${xp} dari ${goal} XP hari ini. Kurang ${goal - xp} XP lagi. Ubah target di halaman Profil.`)),
-    actions: [{ label: "Tutup", kind: "ghost" }],
-  });
+  return h("div", { class: "pop-body" },
+    h("p", { class: "pop-title" }, `${xp} dari ${goal} XP hari ini`),
+    h("div", { class: "meter" }, h("div", { class: "meter-fill", style: { transform: `scaleX(${Math.min(1, xp / goal)})` } })),
+    h("p", { class: "pop-text" }, xp >= goal ? "Target hari ini tercapai." : `Kurang ${goal - xp} XP lagi. Satu pelajaran memberi ${CONFIG.LESSON_XP}–${CONFIG.LESSON_XP + CONFIG.PERFECT_BONUS} XP.`),
+    h("a", { class: "btn btn-ghost btn-block", href: "#/profile/settings", onclick: () => close() }, "Ubah target harian"));
+}
+
+function streakPanel(close) {
+  const streak = currentStreak();
+  return h("div", { class: "pop-body" },
+    h("p", { class: "pop-title" }, `Streak ${streak} hari`),
+    h("p", { class: "pop-text" }, practicedToday()
+      ? "Hari ini sudah tercatat. Belajar lagi besok supaya streak tidak putus."
+      : "Selesaikan satu pelajaran atau latihan hari ini untuk menjaga streak."),
+    h("a", { class: "btn btn-ghost btn-block", href: "#/profile", onclick: () => close() }, "Lihat kalender streak"));
 }

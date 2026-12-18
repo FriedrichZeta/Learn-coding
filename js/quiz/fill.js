@@ -56,8 +56,7 @@ export function createFill(q, ctx) {
     chip.disabled = true;
     chip.classList.add("used");
     slots[i].textContent = text;
-    slots[i].classList.add("filled", "pop");
-    setTimeout(() => slots[i].classList.remove("pop"), 250);
+    slots[i].classList.add("filled");
     play("tap");
     updateReady();
   }

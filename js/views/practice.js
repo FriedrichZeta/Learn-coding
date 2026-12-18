@@ -1,9 +1,21 @@
-// Practice: replays questions answered wrong (and reviews finished lessons).
+// Practice (page pattern: Inbox / Activity feed). The questions you missed,
+// newest first, with one action that replays them. Finished lessons top up
+// the set with review questions.
 import { h, shuffle } from "../util.js";
 import { icon } from "../icons.js";
 import { state, CONFIG, regenHearts } from "../store.js";
 import { getQuestion, reviewPool } from "../content.js";
-import { runSession } from "./session.js";
+import { runSession, TYPE_LABEL } from "./session.js";
+
+const TYPE_ICON = {
+  mc: "list-ordered",
+  tf: "circle-check",
+  fill: "code-xml",
+  order: "grip-vertical",
+  match: "sparkles",
+  bug: "bug",
+  code: "terminal",
+};
 
 /** Up to PRACTICE_SIZE questions: recent mistakes first, topped up with review. */
 export function buildPracticeSet() {
@@ -14,29 +26,65 @@ export function buildPracticeSet() {
   return { mistakes, questions: shuffle([...mistakes, ...review]) };
 }
 
+/** One-line plain-text prompt for a question, for the feed. */
+function promptText(q) {
+  const raw = q.type === "tf" ? q.statement : q.type === "code" ? q.prompt : q.prompt || q.question || "";
+  return String(raw || TYPE_LABEL[q.type]).replace(/`([^`]+)`/g, "$1").replace(/\*\*([^*]+)\*\*/g, "$1").split("\n")[0];
+}
+
+/** The code as one line, so two "what does this print" items can be told apart. */
+function codePreview(code) {
+  return code.split("\n").map((l) => l.trim()).filter(Boolean).join("; ");
+}
+
 export function renderPractice(root) {
   regenHearts();
-  const { mistakes, questions } = buildPracticeSet();
+  const { questions } = buildPracticeSet();
+  const items = [...state.mistakes].reverse().map((id) => getQuestion(id)).filter(Boolean);
   const canPractice = questions.length > 0;
+  const mins = CONFIG.HEART_REFILL_MS / 60000;
 
-  root.replaceChildren(h("section", { class: "page" },
-    h("h1", { class: "page-title" }, "Latihan"),
-    h("p", { class: "page-lead" }, "Ulangi soal yang pernah salah sampai kamu menguasainya. Latihan tidak mengurangi hati."),
-    h("div", { class: "practice-card" },
-      h("div", { class: "practice-icon", html: icon("dumbbell") }),
-      h("div", { class: "practice-info" },
-        h("strong", {}, mistakes.length ? `${state.mistakes.length} soal perlu diulang` : canPractice ? "Tidak ada soal yang salah" : "Belum ada yang bisa dilatih"),
-        h("p", {}, mistakes.length
-          ? "Jawab dengan benar untuk menghapusnya dari daftar."
-          : canPractice ? "Kamu tetap bisa mengulang soal acak dari pelajaran yang sudah selesai." : "Selesaikan pelajaran pertama dulu, lalu kembali ke sini.")),
-      h("ul", { class: "reward-list" },
-        h("li", {}, h("span", { html: icon("heart") }), `+${CONFIG.PRACTICE_HEARTS} hati`),
-        h("li", {}, h("span", { html: icon("zap") }), `+${CONFIG.PRACTICE_XP} XP`),
-        h("li", {}, h("span", { html: icon("list-ordered") }), `${questions.length} soal`)),
+  const head = h("header", { class: "page-head has-action" },
+    h("div", {},
+      h("h1", { class: "page-title" }, "Latihan"),
+      h("p", { class: "page-desc" }, "Ulangi soal yang pernah salah sampai kamu menguasainya. Latihan tidak mengurangi hati.")),
+    canPractice ? h("a", { class: "btn btn-primary", href: "#/practice/go" }, h("span", { html: icon("play") }), "Mulai latihan") : null);
+
+  const rewards = h("ul", { class: "facts", "aria-label": "Hadiah latihan" },
+    h("li", {}, h("span", { html: icon("list-ordered") }), `${questions.length || CONFIG.PRACTICE_SIZE} soal per sesi`),
+    h("li", {}, h("span", { html: icon("heart") }), `+${CONFIG.PRACTICE_HEARTS} hati`),
+    h("li", {}, h("span", { html: icon("zap") }), `+${CONFIG.PRACTICE_XP} XP`));
+
+  let feed;
+  if (items.length) {
+    feed = h("ol", { class: "frame feed" }, items.map(({ q, lesson }) =>
+      h("li", { class: "feed-item" },
+        h("span", { class: "feed-icon", "aria-hidden": "true", html: icon(TYPE_ICON[q.type] || "code-xml") }),
+        h("span", { class: "feed-main" },
+          h("span", { class: "feed-title" }, promptText(q)),
+          q.code ? h("code", { class: "feed-code" }, codePreview(q.code)) : null,
+          h("span", { class: "feed-meta" }, `${lesson?.title || "Pelajaran"} · ${TYPE_LABEL[q.type] || "Soal"}`)))));
+  } else {
+    feed = h("div", { class: "frame empty" },
+      h("span", { class: "empty-icon", "aria-hidden": "true", html: icon(canPractice ? "circle-check" : "book-open") }),
+      h("h2", { class: "empty-title" }, canPractice ? "Tidak ada soal yang salah" : "Belum ada yang bisa dilatih"),
+      h("p", { class: "empty-text" }, canPractice
+        ? "Kamu tetap bisa berlatih dengan soal acak dari pelajaran yang sudah selesai untuk menjaga ingatan."
+        : "Soal yang salah di pelajaran akan muncul di sini supaya bisa kamu ulangi."),
       canPractice
-        ? h("a", { class: "btn btn-primary btn-block btn-lg", href: "#/practice/go" }, "Mulai latihan")
-        : h("a", { class: "btn btn-primary btn-block btn-lg", href: "#/" }, "Ke jalur belajar")),
-    h("p", { class: "muted small" }, `Hati: ${state.hearts}/${CONFIG.HEART_MAX}. Satu hati terisi otomatis tiap ${CONFIG.HEART_REFILL_MS / 60000} menit.`)));
+        ? h("a", { class: "btn btn-ghost", href: "#/practice/go" }, "Latihan soal acak")
+        : h("a", { class: "btn btn-primary", href: "#/" }, "Mulai pelajaran pertama"));
+  }
+
+  root.replaceChildren(h("div", { class: "page" },
+    head,
+    rewards,
+    h("section", { class: "section", "aria-labelledby": "feed-title" },
+      h("div", { class: "section-head" },
+        h("h2", { class: "section-title", id: "feed-title" }, "Perlu diulang"),
+        items.length ? h("span", { class: "count" }, items.length) : null),
+      feed),
+    h("p", { class: "page-note" }, `Hati: ${state.hearts} dari ${CONFIG.HEART_MAX}. Satu hati terisi otomatis tiap ${mins} menit.`)));
 }
 
 export function startPractice(root) {
@@ -45,5 +93,5 @@ export function startPractice(root) {
     location.hash = "#/practice";
     return null;
   }
-  return runSession(root, { mode: "practice", questions, title: "Mengulang soal yang salah" });
+  return runSession(root, { mode: "practice", questions, title: "Mengulang soal" });
 }

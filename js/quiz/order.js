@@ -108,7 +108,7 @@ export function createOrder(q, ctx) {
   const el = h("div", { class: "q q-order" },
     h("h2", { class: "q-prompt", html: fmt(q.prompt || "Susun kode dengan urutan yang benar") }),
     q.output ? h("div", { class: "expected" }, h("span", { class: "expected-label" }, "Output"), h("pre", { class: "console" }, q.output)) : null,
-    h("p", { class: "q-help", title: "Keyboard: fokus baris lalu tekan ↑ / ↓" }, "Seret baris kode ke urutan yang benar."),
+    h("p", { class: "q-help" }, "Seret baris kode ke urutan yang benar. Dengan keyboard: pilih baris, lalu tekan ↑ atau ↓."),
     list);
 
   return {
