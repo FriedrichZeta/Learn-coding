@@ -1,0 +1,365 @@
+{
+  "version": 1,
+  "units": [
+    {
+      "id": "u1",
+      "level": "Dasar",
+      "title": "Fondasi Python",
+      "description": "Mencetak teks, menyimpan data di variabel, dan berhitung.",
+      "color": "blue",
+      "lessons": [
+        {
+          "id": "u1l1",
+          "title": "Halo, Python!",
+          "description": "print(), string, dan komentar",
+          "icon": "terminal",
+          "intro": [
+            {
+              "title": "Fungsi print()",
+              "text": "`print()` menampilkan sesuatu ke layar. Teks (disebut **string**) ditulis di antara tanda kutip, boleh kutip dua `\"` atau kutip satu `'`.",
+              "code": "print(\"Halo, dunia!\")\nprint('Python itu seru')"
+            },
+            {
+              "title": "Komentar & beberapa nilai",
+              "text": "Baris yang diawali `#` adalah **komentar**: catatan untuk manusia, diabaikan oleh Python. `print()` juga bisa menerima beberapa nilai yang dipisah koma, dan Python menaruh spasi di antaranya.",
+              "code": "# ini komentar, tidak dijalankan\nprint(\"Halo\", \"Budi\")  # Halo Budi"
+            }
+          ],
+          "questions": [
+            {
+              "id": "u1l1q1",
+              "type": "mc",
+              "prompt": "Apa output kode ini?",
+              "code": "print(\"Halo, Python!\")",
+              "options": ["Halo, Python!", "\"Halo, Python!\"", "print(Halo, Python!)", "Error"],
+              "answer": 0,
+              "explain": "`print()` menampilkan isi string **tanpa** tanda kutipnya."
+            },
+            {
+              "id": "u1l1q2",
+              "type": "tf",
+              "statement": "Baris yang diawali tanda `#` akan dijalankan oleh Python.",
+              "answer": false,
+              "explain": "Baris yang diawali `#` adalah komentar. Python mengabaikannya sepenuhnya."
+            },
+            {
+              "id": "u1l1q3",
+              "type": "fill",
+              "prompt": "Lengkapi kode agar mencetak Selamat pagi",
+              "code": "___(\"Selamat pagi\")",
+              "options": ["print", "echo", "say", "write"],
+              "answers": [["print"]],
+              "explain": "Di Python, fungsi untuk menampilkan output adalah `print`."
+            },
+            {
+              "id": "u1l1q4",
+              "type": "order",
+              "prompt": "Susun kode agar outputnya seperti ini:",
+              "output": "Satu\nDua\nTiga",
+              "lines": ["print(\"Satu\")", "print(\"Dua\")", "print(\"Tiga\")"],
+              "explain": "Python menjalankan kode dari baris paling atas ke bawah, satu per satu."
+            },
+            {
+              "id": "u1l1q5",
+              "type": "match",
+              "prompt": "Pasangkan istilah dengan artinya",
+              "pairs": [
+                ["print()", "Menampilkan sesuatu ke layar"],
+                ["#", "Awal sebuah komentar"],
+                ["\"Halo\"", "Sebuah string (teks)"],
+                [",", "Pemisah nilai di dalam print()"]
+              ],
+              "explain": "`print()` menampilkan output, `#` memulai komentar, teks dalam kutip adalah string, dan koma memisahkan nilai."
+            },
+            {
+              "id": "u1l1q6",
+              "type": "bug",
+              "prompt": "Ada satu baris yang error. Temukan dan perbaiki!",
+              "code": "print(\"Halo\")\nprint(\"Apa kabar?)\nprint(\"Sampai jumpa\")",
+              "bugLine": 2,
+              "fixes": ["print(\"Apa kabar?\")", "print(Apa kabar?)", "print('Apa kabar?\")", "Print(\"Apa kabar?\")"],
+              "answer": 0,
+              "explain": "String harus dibuka dan ditutup dengan tanda kutip yang **sama**. Di baris 2, kutip penutupnya hilang."
+            },
+            {
+              "id": "u1l1q7",
+              "type": "mc",
+              "prompt": "Apa output kode ini?",
+              "code": "print(\"Halo\", \"Budi\")",
+              "options": ["Halo Budi", "HaloBudi", "Halo, Budi", "\"Halo\" \"Budi\""],
+              "answer": 0,
+              "explain": "Jika `print()` menerima beberapa nilai yang dipisah koma, Python menampilkannya dengan **spasi** di antaranya."
+            },
+            {
+              "id": "u1l1q8",
+              "type": "tf",
+              "statement": "`print('Halo')` dan `print(\"Halo\")` menghasilkan output yang sama.",
+              "answer": true,
+              "explain": "Kutip satu dan kutip dua sama-sama membuat string. Keduanya mencetak `Halo`."
+            },
+            {
+              "id": "u1l1q9",
+              "type": "mc",
+              "prompt": "Apa yang terjadi saat kode ini dijalankan?",
+              "code": "Print(\"Halo\")",
+              "options": ["Error: NameError", "Mencetak Halo", "Mencetak Print(\"Halo\")", "Tidak terjadi apa-apa"],
+              "answer": 0,
+              "explain": "Python membedakan huruf besar dan kecil. `Print` berbeda dengan `print`, jadi Python tidak mengenalnya (NameError)."
+            },
+            {
+              "id": "u1l1q10",
+              "type": "code",
+              "prompt": "Tulis kode yang mencetak kalimat berikut:",
+              "expectedOutput": "Aku belajar Python",
+              "mustInclude": ["print"],
+              "hint": "Gunakan print() dan tulis kalimatnya di dalam tanda kutip.",
+              "solution": "print(\"Aku belajar Python\")",
+              "explain": "Tulis teks di dalam tanda kutip, lalu masukkan ke `print()`."
+            }
+          ]
+        },
+        {
+          "id": "u1l2",
+          "title": "Variabel & Tipe Data",
+          "description": "Menyimpan nilai dan mengenal tipenya",
+          "icon": "book-open",
+          "intro": [
+            {
+              "title": "Variabel",
+              "text": "**Variabel** adalah nama untuk menyimpan sebuah nilai. Gunakan `=` untuk memberi nilai. Nama variabel peka huruf besar-kecil dan tidak boleh diawali angka.",
+              "code": "nama = \"Sari\"\numur = 17\nprint(nama, umur)  # Sari 17"
+            },
+            {
+              "title": "Tipe data",
+              "text": "Setiap nilai punya tipe: `int` (bilangan bulat), `float` (desimal), `str` (teks), dan `bool` (`True`/`False`). Cek tipenya dengan `type()`.",
+              "code": "print(type(42))      # <class 'int'>\nprint(type(3.14))    # <class 'float'>\nprint(type(\"hai\"))   # <class 'str'>\nprint(type(True))    # <class 'bool'>"
+            }
+          ],
+          "questions": [
+            {
+              "id": "u1l2q1",
+              "type": "mc",
+              "prompt": "Apa output kode ini?",
+              "code": "x = 5\nx = 8\nprint(x)",
+              "options": ["8", "5", "13", "5 8"],
+              "answer": 0,
+              "explain": "Variabel menyimpan nilai **terakhir** yang diberikan. Nilai 5 diganti dengan 8."
+            },
+            {
+              "id": "u1l2q2",
+              "type": "fill",
+              "prompt": "Lengkapi kode agar mencetak Bandung",
+              "code": "kota ___ \"Bandung\"\nprint(___)",
+              "options": ["=", "kota", "==", "\"kota\""],
+              "answers": [["="], ["kota"]],
+              "explain": "`=` memberi nilai ke variabel. Untuk mencetak isinya, tulis nama variabel **tanpa** tanda kutip: `print(kota)`."
+            },
+            {
+              "id": "u1l2q3",
+              "type": "tf",
+              "statement": "Nama variabel boleh diawali angka, misalnya `1nama`.",
+              "answer": false,
+              "explain": "Nama variabel harus diawali huruf atau garis bawah `_`. Contoh yang benar: `nama1` atau `_nama`."
+            },
+            {
+              "id": "u1l2q4",
+              "type": "match",
+              "prompt": "Pasangkan tipe data dengan contohnya",
+              "pairs": [
+                ["int", "42"],
+                ["float", "3.14"],
+                ["str", "\"halo\""],
+                ["bool", "True"]
+              ],
+              "explain": "`int` bilangan bulat, `float` bilangan desimal, `str` teks dalam kutip, `bool` bernilai `True` atau `False`."
+            },
+            {
+              "id": "u1l2q5",
+              "type": "mc",
+              "prompt": "Apa output kode ini?",
+              "code": "print(type(\"7\"))",
+              "options": ["<class 'str'>", "<class 'int'>", "<class 'float'>", "7"],
+              "answer": 0,
+              "explain": "Karena diapit tanda kutip, `\"7\"` adalah string, bukan angka."
+            },
+            {
+              "id": "u1l2q6",
+              "type": "order",
+              "prompt": "Susun kode agar outputnya seperti ini:",
+              "output": "15",
+              "lines": ["skor = 10", "skor = skor + 5", "print(skor)"],
+              "explain": "Variabel harus dibuat dulu sebelum dipakai. `skor = skor + 5` mengambil nilai lama (10), menambah 5, lalu menyimpannya lagi."
+            },
+            {
+              "id": "u1l2q7",
+              "type": "bug",
+              "prompt": "Kode ini error. Temukan baris yang salah dan perbaiki!",
+              "code": "nama = \"Dewi\"\numur = 20\nprint(Nama)",
+              "bugLine": 3,
+              "fixes": ["print(nama)", "print(\"Nama\")", "print(NAMA)", "print(Nama, umur)"],
+              "answer": 0,
+              "explain": "Variabelnya bernama `nama` (huruf kecil). `Nama` dianggap nama yang berbeda dan belum dibuat, sehingga terjadi NameError."
+            },
+            {
+              "id": "u1l2q8",
+              "type": "tf",
+              "statement": "`True` dan `False` adalah nilai bertipe `bool`.",
+              "answer": true,
+              "explain": "`bool` (boolean) hanya punya dua nilai: `True` dan `False`. Perhatikan huruf kapital di awalnya."
+            },
+            {
+              "id": "u1l2q9",
+              "type": "mc",
+              "prompt": "Apa output kode ini?",
+              "code": "a = 3\nb = a\na = 10\nprint(b)",
+              "options": ["3", "10", "13", "Error"],
+              "answer": 0,
+              "explain": "Saat `b = a`, nilai `a` (yaitu 3) disalin ke `b`. Mengubah `a` setelahnya tidak mengubah `b`."
+            },
+            {
+              "id": "u1l2q10",
+              "type": "code",
+              "prompt": "Buat variabel `bahasa` yang berisi \"Python\", lalu cetak isi variabel itu.",
+              "expectedOutput": "Python",
+              "mustInclude": ["bahasa", "print"],
+              "hint": "Baris 1: bahasa = \"Python\". Baris 2: cetak variabelnya.",
+              "solution": "bahasa = \"Python\"\nprint(bahasa)",
+              "explain": "Simpan dulu string ke variabel dengan `=`, lalu cetak dengan `print(bahasa)` tanpa tanda kutip."
+            }
+          ]
+        },
+        {
+          "id": "u1l3",
+          "title": "Operator & Aritmatika",
+          "description": "Berhitung dan mengolah string",
+          "icon": "zap",
+          "intro": [
+            {
+              "title": "Operator dasar",
+              "text": "Python bisa berhitung dengan `+`, `-`, `*` (kali), dan `/` (bagi). Hasil `/` **selalu** float (desimal). Perkalian dikerjakan sebelum penjumlahan, sama seperti matematika.",
+              "code": "print(7 + 3)   # 10\nprint(7 / 2)   # 3.5\nprint(2 + 3 * 4)  # 14"
+            },
+            {
+              "title": "Operator spesial",
+              "text": "`//` membagi lalu membulatkan ke bawah, `%` menghasilkan **sisa** bagi, dan `**` adalah pangkat.",
+              "code": "print(7 // 2)  # 3\nprint(7 % 2)   # 1\nprint(2 ** 3)  # 8"
+            },
+            {
+              "title": "Operator pada string",
+              "text": "`+` menggabungkan string, `*` mengulang string. Untuk menggabungkan string dengan angka, ubah angkanya jadi string dulu dengan `str()`.",
+              "code": "print(\"Py\" + \"thon\")    # Python\nprint(\"ha\" * 3)         # hahaha\nprint(\"Umur \" + str(17))  # Umur 17"
+            }
+          ],
+          "questions": [
+            {
+              "id": "u1l3q1",
+              "type": "mc",
+              "prompt": "Apa output kode ini?",
+              "code": "print(10 / 2)",
+              "options": ["5.0", "5", "2", "Error"],
+              "answer": 0,
+              "explain": "Operator `/` selalu menghasilkan float, walaupun hasilnya bulat. Jadi `10 / 2` adalah `5.0`."
+            },
+            {
+              "id": "u1l3q2",
+              "type": "fill",
+              "prompt": "Pilih operator agar outputnya 2",
+              "code": "print(17 ___ 5)",
+              "options": ["%", "//", "/", "**"],
+              "answers": [["%"]],
+              "explain": "17 dibagi 5 = 3 sisa **2**. Operator sisa bagi adalah `%`. (`17 // 5` menghasilkan 3.)"
+            },
+            {
+              "id": "u1l3q3",
+              "type": "tf",
+              "statement": "Hasil dari `2 ** 3` adalah `6`.",
+              "answer": false,
+              "explain": "`**` adalah pangkat: 2 × 2 × 2 = **8**. Yang menghasilkan 6 adalah `2 * 3`."
+            },
+            {
+              "id": "u1l3q4",
+              "type": "match",
+              "prompt": "Pasangkan operator dengan fungsinya",
+              "pairs": [
+                ["//", "Pembagian dibulatkan ke bawah"],
+                ["%", "Sisa hasil bagi"],
+                ["**", "Pangkat"],
+                ["/", "Pembagian dengan hasil float"]
+              ],
+              "explain": "`//` pembagian bulat, `%` sisa bagi, `**` pangkat, `/` pembagian biasa (float)."
+            },
+            {
+              "id": "u1l3q5",
+              "type": "mc",
+              "prompt": "Apa output kode ini?",
+              "code": "print(2 + 3 * 4)",
+              "options": ["14", "20", "24", "9"],
+              "answer": 0,
+              "explain": "Perkalian dikerjakan lebih dulu: 3 × 4 = 12, lalu 2 + 12 = **14**. Gunakan tanda kurung, misalnya `(2 + 3) * 4`, jika ingin urutan lain."
+            },
+            {
+              "id": "u1l3q6",
+              "type": "order",
+              "prompt": "Susun kode untuk menghitung luas persegi panjang:",
+              "output": "Luas: 24",
+              "lines": ["panjang = 6", "lebar = panjang - 2", "luas = panjang * lebar", "print(\"Luas:\", luas)"],
+              "explain": "Setiap variabel harus ada sebelum dipakai: `panjang` dulu, lalu `lebar` (butuh `panjang`), lalu `luas`, baru dicetak."
+            },
+            {
+              "id": "u1l3q7",
+              "type": "bug",
+              "prompt": "Kode ini menghasilkan TypeError. Perbaiki!",
+              "code": "umur = 17\nprint(\"Umur saya \" + umur)",
+              "bugLine": 2,
+              "fixes": ["print(\"Umur saya \" + str(umur))", "print(\"Umur saya \" + \"umur\")", "print(\"Umur saya \" - umur)", "print(Umur saya + umur)"],
+              "answer": 0,
+              "explain": "String tidak bisa langsung digabung dengan angka. Ubah angkanya dengan `str(umur)` terlebih dahulu."
+            },
+            {
+              "id": "u1l3q8",
+              "type": "mc",
+              "prompt": "Apa output kode ini?",
+              "code": "print(\"ab\" * 3)",
+              "options": ["ababab", "ab3", "ab ab ab", "Error"],
+              "answer": 0,
+              "explain": "String dikali angka berarti diulang: `\"ab\"` diulang 3 kali menjadi `ababab`."
+            },
+            {
+              "id": "u1l3q9",
+              "type": "tf",
+              "statement": "`7 // 2` menghasilkan `3`.",
+              "answer": true,
+              "explain": "7 / 2 = 3.5, lalu `//` membulatkan ke bawah menjadi **3**."
+            },
+            {
+              "id": "u1l3q10",
+              "type": "code",
+              "prompt": "Hitung 15 dibagi 4 memakai pembagian bulat, lalu cetak hasilnya.",
+              "expectedOutput": "3",
+              "mustInclude": ["//", "print"],
+              "hint": "Operator pembagian bulat adalah //. Masukkan perhitungannya ke dalam print().",
+              "solution": "print(15 // 4)",
+              "explain": "`15 // 4` = 3 (15 / 4 = 3.75, dibulatkan ke bawah). Tulis `print(15 // 4)`."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "u2",
+      "level": "Menengah",
+      "title": "Logika & Perulangan",
+      "description": "if/else, for, while, dan list.",
+      "color": "violet",
+      "lessons": []
+    },
+    {
+      "id": "u3",
+      "level": "Lanjutan",
+      "title": "Fungsi & Struktur Data",
+      "description": "Fungsi, dictionary, dan cara menulis kode yang rapi.",
+      "color": "teal",
+      "lessons": []
+    }
+  ]
+}
